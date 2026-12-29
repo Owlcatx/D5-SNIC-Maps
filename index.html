@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="description" content="District 5 neighbourhood route maps.">
+<title>District 5 Neighbourhood Maps</title>
+<style>
+:root{color-scheme:light;--navy:#10243a;--ink:#152b40;--muted:#5a6b7c;--line:#dce5ed;--paper:#f2f5f8;--accent:#167f95;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);min-height:100dvh}
+header{background:var(--navy);color:white;border-bottom:4px solid #2eabb7;padding:calc(24px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 34px max(22px,env(safe-area-inset-left))}
+.header-inner{max-width:850px;margin:auto} .district{font-size:.875rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:#a6dce2;margin:0 0 12px}
+h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;line-height:1.1;margin:0}
+header p:last-child{font-size:1rem;color:#c9d6e0;margin:12px 0 0;line-height:1.5}
+main{max-width:850px;margin:auto;padding:26px 20px max(36px,env(safe-area-inset-bottom))}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 14px}
+h2{font-size:1.15rem;margin:0;font-weight:750;letter-spacing:-.02em}
+.count{font-size:.875rem;color:var(--muted);font-weight:600}
+.empty{border:1px solid var(--line);border-radius:16px;background:white;padding:42px 22px;text-align:center;box-shadow:0 2px 7px #10243a08}
+.map-symbol{width:62px;height:62px;display:grid;place-items:center;border:1px solid #c8dfe5;border-radius:17px;background:#edf8fa;margin:0 auto 20px;color:#167f95}
+.map-symbol svg{width:30px;height:30px}
+.empty h3{font-size:1.2rem;margin:0 0 8px;letter-spacing:-.02em}
+.empty p{color:var(--muted);font-size:1rem;line-height:1.55;margin:0 auto;max-width:340px}
+.search{margin:0 0 18px} .search label{display:block;font-size:.875rem;font-weight:650;margin:0 0 7px} input{width:100%;font:inherit;background:white;border:1px solid #bdcbd7;border-radius:10px;padding:14px;color:var(--ink)}
+input:focus-visible,.tile:focus-visible{outline:3px solid #279bad;outline-offset:3px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;align-items:center;gap:13px;min-height:92px;background:white;border:1px solid var(--line);border-radius:13px;text-decoration:none;color:var(--ink);padding:18px;box-shadow:0 2px 7px #10243a08;transition:background .15s,border-color .15s}
+.tile:hover{background:#f5fbfc;border-color:#82bbc6}.tile:active{background:#e9f5f7}
+.tile-main{min-width:0;flex:1}.tile-name{display:block;font-weight:750;font-size:1.1rem;overflow-wrap:anywhere}.tile-action{display:block;font-size:.875rem;color:var(--accent);font-weight:650;margin-top:4px}
+.tile-marker{width:10px;height:30px;border-radius:4px;background:#2995a6;flex:none}
+[hidden]{display:none!important}
+@media(max-width:560px){header{padding-bottom:28px}main{padding-top:22px}.tiles{grid-template-columns:1fr;gap:10px}.empty{padding:36px 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="header-inner">
+<p class="district">District 5</p>
+<h1>Neighbourhood Maps</h1>
+<p>Select a neighbourhood to open its route map.</p>
+</div>
+</header>
+<main>
+<div class="toolbar"><h2>Neighbourhoods</h2><span class="count" id="count">0 maps</span></div>
+<div class="search" id="searchBox" hidden><label for="search">Find a neighbourhood</label><input id="search" type="search" placeholder="Search neighbourhoods…" autocomplete="off"></div>
+<section class="tiles" id="tiles" aria-label="Neighbourhood maps"></section>
+<section class="empty" id="empty" aria-live="polite">
+<div class="map-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></svg></div>
+<h3 id="emptyHeading">No neighbourhood maps yet</h3>
+<p id="emptyText">Maps will appear here when the KMZ files are added.</p>
+</section>
+</main>
+<script>
+// Add one entry per neighbourhood when map pages are available:
+// { name: "Neighbourhood name", href: "maps/neighbourhood-name/index.html" }
+window.NEIGHBOURHOOD_MAPS = [{"name":"Cliff Bungalow / Mission","href":"maps/cliff-bungalow-mission.html"},{"name":"Glenbrook","href":"maps/glenbrook.html"},{"name":"Currie Barracks","href":"maps/currie-barracks.html"}];
+</script>
+<script>
+"use strict";
+const maps = (Array.isArray(window.NEIGHBOURHOOD_MAPS) ? window.NEIGHBOURHOOD_MAPS : []).filter(m=>m&&typeof m.name==="string"&&m.name.trim()&&typeof m.href==="string"&&m.href.trim()).sort((a,b)=>a.name.localeCompare(b.name,"en-CA"));
+const $=id=>document.getElementById(id);
+const search=$("search");
+$("searchBox").hidden=maps.length===0;
+function render(){
+ const q=search.value.trim().toLocaleLowerCase("en-CA");
+ const matches=maps.filter(m=>m.name.toLocaleLowerCase("en-CA").includes(q));
+ $("count").textContent=q ? matches.length+" of "+maps.length+" maps" : maps.length+(maps.length===1?" map":" maps");
+ $("tiles").replaceChildren();
+ for(const m of matches){
+   const a=document.createElement("a");a.className="tile";a.href=m.href;
+   const marker=document.createElement("span");marker.className="tile-marker";marker.setAttribute("aria-hidden","true");
+   const info=document.createElement("span");info.className="tile-main";
+   const name=document.createElement("span");name.className="tile-name";name.textContent=m.name;
+   const action=document.createElement("span");action.className="tile-action";action.textContent="Open map";
+   info.append(name,action);a.append(marker,info);$("tiles").append(a);
+ }
+ $("empty").hidden=matches.length>0;
+ $("emptyHeading").textContent=maps.length?"No matching neighbourhoods":"No neighbourhood maps yet";
+ $("emptyText").textContent=maps.length?"Try another neighbourhood name.":"Maps will appear here when the KMZ files are added.";
+}
+search.addEventListener("input",render); render();
+</script>
+</body>
+</html>
